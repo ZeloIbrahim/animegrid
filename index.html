@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimeGrid 2026</title>
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js/6.6.2"></script>
+</head>
+<body>
+
+<div class="bg-glow"><div class="glow-1"></div><div class="glow-2"></div></div>
+
+<header>
+  <div class="logo" onclick="showTab('game')">
+    <div class="logo-icon">⛩️</div>
+    <div class="logo-text">Anime<span>Grid</span></div>
+  </div>
+  <div class="header-right">
+    <div class="pill">🕛&nbsp;<span class="ct" id="countdown">--:--:--</span></div>
+    <div class="pill">⭐&nbsp;<span class="num" id="scoreDisplay">0</span></div>
+    <button class="lang-btn" onclick="toggleLang()" id="langBtn">🌐 EN</button>
+    <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Mode clair/sombre">🌙</button>
+    <button class="icon-btn" onclick="openAuth()" id="authBtn" title="Connexion">👤</button>
+  </div>
+</header>
+
+<div class="nav-bar">
+  <button class="nav-tab active" id="tab-game" onclick="showTab('game')" data-i18n="nav_play">🎮 Jouer</button>
+  <button class="nav-tab" id="tab-archive" onclick="showTab('archive')" data-i18n="nav_archive">🗂 Archives</button>
+</div>
+
+<div class="page active" id="page-game">
+  <div class="diff-bar">
+    <span class="diff-label" data-i18n="difficulty">Difficulté</span>
+    <button class="diff-btn active-easy" id="btn-easy" onclick="setDifficulty('easy')"><span class="diff-pip pip-easy"></span>Easy</button>
+    <button class="diff-btn" id="btn-hard" onclick="setDifficulty('hard')"><span class="diff-pip pip-hard"></span>Hard</button>
+  </div>
+  <main>
+    <div class="game-intro">
+      <h1 data-i18n="title_main"><span class="hl">AnimeGrid</span> — trouve l'animé qui correspond</h1>
+      <p data-i18n="subtitle">Chaque cellule doit respecter la contrainte de sa colonne <strong>et</strong> de sa ligne. Nouvelle grille chaque jour à minuit.</p>
+    </div>
+    <div class="game-layout">
+      <div class="game-main">
+        <div class="grid-wrap"><table class="grid-table" id="gameGrid"></table></div>
+        <div class="actions">
+          <div class="actions-left">
+            <button class="btn btn-primary" onclick="checkAll()" data-i18n="btn_check">✓ Vérifier</button>
+            <button class="btn btn-danger btn-ghost" onclick="openGiveup()" data-i18n="btn_giveup">🏳 Abandonner</button>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+            <span><span class="filled" id="progressFilled">0</span>/9</span>
+          </div>
+        </div>
+        <div class="win-banner" id="winBanner">
+          <h2 data-i18n="win_title">🎉 Grille complète !</h2>
+          <p data-i18n="win_sub">Tu as trouvé les 9 animés. Tu es un vrai otaku !</p>
+        </div>
+      </div>
+      <div class="sidebar">
+        <div class="sidebar-card">
+          <div class="sidebar-title">🏆 <span data-i18n="leaderboard">Classement</span></div>
+          <div id="leaderboardInner"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="page" id="page-archive">
+  <div class="archive-page" id="archiveList">
+    <div class="arc-header">
+      <h2 data-i18n="arc_title">🗂 Archives</h2>
+      <p data-i18n="arc_sub">Retrouve les grilles des jours précédents. La grille d'aujourd'hui sera disponible demain.</p>
+    </div>
+    <div class="archive-grid" id="archiveGrid"></div>
+  </div>
+  <div class="archive-page" id="archiveGame" style="display:none">
+    <button class="arc-back" onclick="showArchiveList()">← <span data-i18n="arc_back">Retour</span></button>
+    <div class="arc-date-label"><div class="arc-dl" id="arcGameTitle"></div><div class="arc-ds" id="arcGameSub"></div></div>
+    <div class="diff-bar" style="padding:0 0 14px">
+      <span class="diff-label" data-i18n="difficulty">Difficulté</span>
+      <button class="diff-btn active-easy" id="arcbtn-easy" onclick="setArcDifficulty('easy')"><span class="diff-pip pip-easy"></span>Easy</button>
+      <button class="diff-btn" id="arcbtn-hard" onclick="setArcDifficulty('hard')"><span class="diff-pip pip-hard"></span>Hard</button>
+    </div>
+    <div class="grid-wrap"><table class="grid-table" id="arcGrid"></table></div>
+    <div class="actions">
+      <div class="actions-left">
+        <button class="btn btn-primary" onclick="arcCheckAll()" data-i18n="btn_check">✓ Vérifier</button>
+        <button class="btn btn-danger btn-ghost" onclick="openGiveup(true)" data-i18n="btn_giveup">🏳 Abandonner</button>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="arcProgressFill" style="width:0%"></div></div>
+        <span><span class="filled" id="arcProgressFilled">0</span>/9</span>
+      </div>
+    </div>
+    <div class="win-banner" id="arcWinBanner" style="margin-top:14px">
+      <h2 data-i18n="win_title">🎉 Grille complète !</h2>
+      <p data-i18n="win_sub_arc">Tu as retrouvé les 9 animés de cette archive !</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="giveupModal">
+  <div class="modal">
+    <h3 data-i18n="giveup_title">Voir les solutions ?</h3>
+    <p data-i18n="giveup_desc">Tu as fait de ton mieux ! Veux-tu voir les réponses pour les cases restantes ?</p>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeGiveup()" data-i18n="giveup_cancel">Non, continuer</button>
+      <button class="btn btn-primary" onclick="confirmGiveup()" data-i18n="giveup_confirm">Oui, montrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="authModal">
+  <div class="modal" style="max-width:420px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h3 id="authTitle" data-i18n="auth_title">Mon compte</h3>
+      <button class="icon-btn" onclick="closeAuth()" style="width:28px;height:28px;font-size:13px">✕</button>
+    </div>
+    <div class="auth-tabs" id="authTabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')" data-i18n="auth_login">Connexion</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')" data-i18n="auth_register">Créer un compte</button>
+    </div>
+    <div id="authLogin">
+      <input class="auth-field" id="loginUser" type="text" placeholder="Pseudo" data-i18n-ph="pseudo">
+      <input class="auth-field" id="loginPass" type="password" placeholder="Mot de passe" data-i18n-ph="password">
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doLogin()" data-i18n="auth_login_btn">Se connecter</button>
+      
+      <div style="margin: 15px 0; text-align: center; color: var(--text-muted); font-size: 12px;">OU</div>
+      <button class="btn btn-ghost" style="width:100%; justify-content:center; gap:8px; margin-bottom:8px;" onclick="loginWithProvider('google')">🔑 Continuer avec Google</button>
+      
+      <p id="loginErr" style="color:var(--red);font-size:11px;margin-top:8px;text-align:center"></p>
+    </div>
+    <div id="authRegister" style="display:none">
+      <input class="auth-field" id="regUser" type="text" placeholder="Pseudo" data-i18n-ph="pseudo">
+      <input class="auth-field" id="regPass" type="password" placeholder="Mot de passe" data-i18n-ph="password">
+      <div class="auth-label" data-i18n="choose_avatar">Choisis ton avatar</div>
+      <div class="avatar-grid" id="avatarGrid"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doRegister()" data-i18n="auth_register_btn">Créer le compte</button>
+      <p id="regErr" style="color:var(--red);font-size:11px;margin-top:8px;text-align:center"></p>
+    </div>
+    <div id="authLoggedIn" style="display:none;text-align:center">
+      <div id="myAvatar" style="font-size:48px;margin-bottom:8px"></div>
+      <div id="myUsername" style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:4px"></div>
+      <div id="myScore" style="font-size:12px;color:var(--text-muted);margin-bottom:18px"></div>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="doLogout()" data-i18n="logout">Se déconnecter</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
